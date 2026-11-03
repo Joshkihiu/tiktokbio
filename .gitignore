@@ -1,0 +1,6 @@
+# imported reference project (has its own git repo)
+3dwebsite/
+
+# OS noise
+.DS_Store
+Thumbs.db
