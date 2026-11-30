@@ -93,7 +93,6 @@ body::after {
   user-select: none; -webkit-user-drag: none;
 }
 
-/* the arch frames the opening */
 .arch { left: 50%; top: -3vh; width: min(140vw, 760px); transform: translateX(-50%); z-index: 4; animation: breathe 14s ease-in-out infinite alternate; }
 .arch img { --d: 5px; }
 @keyframes breathe {
@@ -101,7 +100,6 @@ body::after {
   to { transform: translateX(-50%) translateY(-10px) scale(1.015); }
 }
 
-/* near foliage — his PNGs, untouched */
 .vine {
   left: -34vw; bottom: -12vh; width: 62vw; max-width: 380px;
   z-index: 1;
@@ -139,7 +137,6 @@ body::after {
   to { transform: translateX(-50%) translate3d(0, 1.4vh, 0) scale(1.02); }
 }
 
-/* corner sticker */
 .sticker {
   right: 6vw; top: 7vh; width: 24vw; max-width: 132px;
   z-index: 6;
@@ -204,7 +201,7 @@ body::after {
 .door { position: relative; }
 .door__link {
   position: relative;
-  display: flex; align-items: center; gap: 15px;
+  display: flex; align-items: center; justify-content: space-between;
   width: 100%; text-align: left;
   padding: 15px 16px;
   border-radius: 20px;
@@ -231,6 +228,11 @@ body::after {
 }
 .door__link:active { transform: scale(.985); }
 
+.door__open {
+  display: flex; align-items: center; gap: 15px; flex: 1;
+  text-decoration: none; color: inherit;
+}
+
 .wa {
   width: 44px; height: 44px; flex: none;
   display: grid; place-items: center;
@@ -248,6 +250,27 @@ body::after {
   font-family: var(--serif); font-size: 25px; line-height: 1.1; letter-spacing: -.01em;
 }
 
+/* Copy button placed next to the arrow */
+.door__copy {
+  width: 34px; height: 34px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 236, 219, .22);
+  background: transparent;
+  color: rgba(242, 237, 226, .8);
+  cursor: pointer;
+  transition: background .4s ease, color .4s ease, border-color .4s ease, transform .4s ease;
+  margin-left: auto; /* Pushes it to the right */
+  margin-right: 8px; /* Spacing between copy and arrow */
+  z-index: 2;
+}
+.door__copy svg { width: 13px; height: 13px; }
+.door__copy:hover {
+  background: var(--wa); border-color: var(--wa); color: #06251c;
+  transform: scale(1.05);
+}
+
+/* Arrow button */
 .door__go {
   width: 34px; height: 34px; flex: none;
   display: grid; place-items: center;
@@ -255,12 +278,51 @@ body::after {
   border: 1px solid rgba(214, 236, 219, .22);
   color: rgba(242, 237, 226, .8);
   transition: background .4s ease, color .4s ease, border-color .4s ease, transform .4s ease;
+  z-index: 2;
 }
 .door__go svg { width: 12px; height: 12px; }
 .door__link:hover .door__go {
   background: var(--wa); border-color: var(--wa); color: #06251c;
   transform: translateX(3px);
 }
+
+/* Hint below doors */
+.hint {
+  text-align: center;
+  font-size: 11px;
+  color: rgba(242, 237, 226, 0.65);
+  margin-top: 18px;
+  font-family: var(--sans);
+  letter-spacing: 0.02em;
+  opacity: 0;
+}
+.loaded .hint {
+  animation: fade .9s .7s ease forwards;
+}
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--wa);
+  color: #06251c;
+  padding: 12px 24px;
+  border-radius: 100px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity .3s ease, transform .3s ease;
+  pointer-events: none;
+  box-shadow: 0 10px 30px rgba(0,0,0,.5);
+  text-align: center;
+  width: max-content;
+  max-width: 90vw;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 /* ---------- loader ---------- */
 .loader {
@@ -280,7 +342,7 @@ body::after {
     animation-iteration-count: 1 !important;
     transition-duration: .001ms !important;
   }
-  .doors { opacity: 1; }
+  .doors, .hint { opacity: 1; }
   .scene img { transform: none; }
 }
 </style>
@@ -334,26 +396,49 @@ body::after {
 
   <div class="doors">
     <article class="door" data-perch="0.5,0.02">
-      <a class="door__link" href="https://chat.whatsapp.com/Hh0nnaVdtlX71HOJyN0tZZ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer" aria-label="Open the WhatsApp group chat">
-        <span class="wa" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg></span>
-        <span class="door__body">
-          <span class="door__name">Group chat</span>
-        </span>
-        <span class="door__go" aria-hidden="true"><svg viewBox="0 0 12 12"><use href="#i-arrow"/></svg></span>
-      </a>
+      <div class="door__link">
+        <a href="https://chat.whatsapp.com/Hh0nnaVdtlX71HOJyN0tZZ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer" aria-label="Open the WhatsApp group chat" class="door__open">
+          <span class="wa" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg></span>
+          <span class="door__body">
+            <span class="door__name">Group chat</span>
+          </span>
+        </a>
+        <button class="door__copy" data-link="https://chat.whatsapp.com/Hh0nnaVdtlX71HOJyN0tZZ?s=cl&amp;p=a&amp;iam=2" aria-label="Copy group chat link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </button>
+        <a href="https://chat.whatsapp.com/Hh0nnaVdtlX71HOJyN0tZZ?s=cl&amp;p=a&amp;iam=2" target="_blank" rel="noopener noreferrer" class="door__go" aria-hidden="true">
+          <svg viewBox="0 0 12 12"><use href="#i-arrow"/></svg>
+        </a>
+      </div>
     </article>
 
     <article class="door" data-perch="0.5,0.02">
-      <a class="door__link" href="https://whatsapp.com/channel/0029VbCk5ToBPzjPWXwldm1Q" target="_blank" rel="noopener noreferrer" aria-label="Open the WhatsApp channel">
-        <span class="wa" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg></span>
-        <span class="door__body">
-          <span class="door__name">Channel</span>
-        </span>
-        <span class="door__go" aria-hidden="true"><svg viewBox="0 0 12 12"><use href="#i-arrow"/></svg></span>
-      </a>
+      <div class="door__link">
+        <a href="https://whatsapp.com/channel/0029VbCk5ToBPzjPWXwldm1Q" target="_blank" rel="noopener noreferrer" aria-label="Open the WhatsApp channel" class="door__open">
+          <span class="wa" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg></span>
+          <span class="door__body">
+            <span class="door__name">Channel</span>
+          </span>
+        </a>
+        <button class="door__copy" data-link="https://whatsapp.com/channel/0029VbCk5ToBPzjPWXwldm1Q" aria-label="Copy channel link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </button>
+        <a href="https://whatsapp.com/channel/0029VbCk5ToBPzjPWXwldm1Q" target="_blank" rel="noopener noreferrer" class="door__go" aria-hidden="true">
+          <svg viewBox="0 0 12 12"><use href="#i-arrow"/></svg>
+        </a>
+      </div>
     </article>
   </div>
+  <p class="hint">Tap the copy icon if links don't open in the app.</p>
 </main>
+
+<div id="toast" class="toast"></div>
 
 <script type="importmap">
 {
@@ -379,6 +464,46 @@ const lerpAngle = (a, b, t) => {
 const DEG = Math.PI / 180;
 const isPhone = () => innerWidth < 760;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Clipboard Logic ---------- */
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('Link copied! Paste in your browser to join.');
+  } catch (err) {
+    // Fallback for older webviews
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('Link copied! Paste in your browser to join.');
+    } catch (e) {
+      showToast('Failed to copy. Please long press the icon.');
+    }
+    ta.remove();
+  }
+}
+
+document.querySelectorAll('.door__copy').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const link = btn.getAttribute('data-link');
+    copyText(link);
+  });
+});
 
 /* ---------- reveal ---------- */
 const loaderEl = document.getElementById('loader');
@@ -454,7 +579,6 @@ function start() {
   root.add(holder);
   scene.add(flight);
 
-  /* the butterfly is seen in three-quarter view, wings toward the light */
   const CRUISE_YAW = 150;
   const CRUISE_ROLL = 52;
   const PERCH_YAW = 150;
@@ -502,8 +626,6 @@ function start() {
     activeName = name;
   }
 
-  /* ---------- the route ---------- */
-  /* group chat → north-west flight → hover → channel → flowers → out of frame → back */
   const ROUTE = [
     { kind: 'hold', at: 'doorA', dur: 2.8 },
     { kind: 'fly', to: 'airNW', dur: 2.4, face: true },
@@ -529,7 +651,7 @@ function start() {
       if (!el) return { x: 0, y: -.4 };
       const r = el.getBoundingClientRect();
       return {
-        /* on the button, in the gap between the label and the arrow */
+        /* Adjusting landing spot slightly so it hovers gracefully near the buttons */
         x: ((r.left + r.width * .82) / innerWidth) * 2 - 1,
         y: 1 - (r.top / innerHeight) * 2
       };
@@ -600,12 +722,10 @@ function start() {
 
       let yaw;
       if (s.face || s.exit) {
-        /* point the nose along the path when asked, or when leaving the frame */
         const dx = S.to.x - S.from.x;
         const dy = S.to.y - S.from.y;
         yaw = lerpAngle(S.fromYaw, 90 - (Math.atan2(dx, -dy) * 180) / Math.PI, k);
       } else {
-        /* steady three-quarter glide, like the reference butterfly */
         yaw = lerpAngle(S.fromYaw, CRUISE_YAW + Math.sin(S.legPhase) * 6, k);
       }
 
@@ -622,7 +742,6 @@ function start() {
 
     if (S.stepT >= S.dur) {
       if (s.kind === 'fly') {
-        /* touchdown: dead stop on the spot, no trailing drift or rotation */
         S.cur.x = S.to.x;
         S.cur.y = S.to.y;
         S.vx = 0;
@@ -681,13 +800,11 @@ function start() {
     root.rotation.set(roll, 0, pitch, 'YZX');
   }
 
-  /* ---------- loop state ---------- */
   let raf = 0;
   let running = false;
   let last = 0;
   let et = 0;
 
-  /* ---------- load ---------- */
   new GLTFLoader().load(
     MODEL,
     (gltf) => {
@@ -754,7 +871,6 @@ function start() {
     () => { reveal(); }
   );
 
-  /* ---------- frame ---------- */
   function loop() {
     raf = requestAnimationFrame(loop);
 
